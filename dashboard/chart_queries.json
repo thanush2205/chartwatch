@@ -1,0 +1,238 @@
+{
+  "spreadsheet_id": "YOUR_SPREADSHEET_ID",
+  "spreadsheet_url": "https://docs.google.com/spreadsheets/d/YOUR_SPREADSHEET_ID/edit",
+  "sheet": "Sheet1",
+  "range": "A1:C10000",
+  "imported_on": "2026-12-03",
+  "charts": [
+    {
+      "name": "Spain",
+      "database_name": "Spain ",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-27%'\n      AND chart ='Spain ' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 2
+    },
+    {
+      "name": "Sweden",
+      "database_name": "Sweden",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-27%'\n      AND chart ='Sweden' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 3
+    },
+    {
+      "name": "Hungary",
+      "database_name": "Hungary",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-27%'\n      AND chart ='Hungary' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 4
+    },
+    {
+      "name": "Greece",
+      "database_name": "Greece",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-27%'\n      AND chart ='Greece' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 5
+    },
+    {
+      "name": "Norway",
+      "database_name": "Norway",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-12-02%'\n      AND chart ='Norway' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 6
+    },
+    {
+      "name": "Finland",
+      "database_name": "Finland",
+      "query": "SELECT *\n    FROM charts    WHERE modified_at LIKE '2026-12-02%'\n      AND chart ='Finland' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 7
+    },
+    {
+      "name": "Italy",
+      "database_name": "Italy",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-12-02%'\n      AND chart ='Italy' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 8
+    },
+    {
+      "name": "Denmark",
+      "database_name": "Denmark",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Denmark' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 9
+    },
+    {
+      "name": "Austria",
+      "database_name": "Austria",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Austria' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 10
+    },
+    {
+      "name": "France",
+      "database_name": "France",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='France' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 11
+    },
+    {
+      "name": "Germany",
+      "database_name": "Germany",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Germany' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 12
+    },
+    {
+      "name": "New Zealand",
+      "database_name": "New Zealand",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='New Zealand' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 13
+    },
+    {
+      "name": "UK2",
+      "database_name": "UK2",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='UK2' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 14
+    },
+    {
+      "name": "Switzerland",
+      "database_name": "Switzerland",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Switzerland' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 15
+    },
+    {
+      "name": "Australia",
+      "database_name": "Australia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Australia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 16
+    },
+    {
+      "name": "Australia 2",
+      "database_name": "Australia 2",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Australia 2' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 17
+    },
+    {
+      "name": "Japan",
+      "database_name": "Japan",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Japan'  \n    ORDER BY modified_at ASC  LIMIT 2\\G;",
+      "sheet_row": 18
+    },
+    {
+      "name": "Netherlands",
+      "database_name": "Netherlands",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Netherlands' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 19
+    },
+    {
+      "name": "Belgium",
+      "database_name": "Belgium",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Belgium' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 20
+    },
+    {
+      "name": "Portugal",
+      "database_name": "Portugal",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Portugal' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 21
+    },
+    {
+      "name": "Malta",
+      "database_name": "Malta",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-25%'\n      AND chart ='Malta' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 22
+    },
+    {
+      "name": "Bulgaria",
+      "database_name": "Bulgaria",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Bulgaria' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 23
+    },
+    {
+      "name": "Croatia",
+      "database_name": "Croatia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Croatia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 24
+    },
+    {
+      "name": "Czech Republic",
+      "database_name": "Czech Republic",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Czech Republic' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 25
+    },
+    {
+      "name": "Poland",
+      "database_name": "Poland",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Poland' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 26
+    },
+    {
+      "name": "Brazil",
+      "database_name": "Brazil",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Brazil' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 27
+    },
+    {
+      "name": "Cyprus",
+      "database_name": "Cyprus",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Cyprus' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 28
+    },
+    {
+      "name": "Slovakia",
+      "database_name": "Slovakia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Slovakia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 29
+    },
+    {
+      "name": "Lithuania",
+      "database_name": "Lithuania",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Lithuania' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 30
+    },
+    {
+      "name": "Romania",
+      "database_name": "Romania",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Romania' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 31
+    },
+    {
+      "name": "Estonia",
+      "database_name": "Estonia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Estonia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 32
+    },
+    {
+      "name": "Latvia",
+      "database_name": "Latvia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Latvia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 33
+    },
+    {
+      "name": "Slovenia",
+      "database_name": "Slovenia",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Slovenia' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 34
+    },
+    {
+      "name": "Luxembourg",
+      "database_name": "Luxembourg",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Luxembourg' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 35
+    },
+    {
+      "name": "Mexico",
+      "database_name": "Mexico",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Mexico' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 36
+    },
+    {
+      "name": "Ireland",
+      "database_name": "Ireland",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Ireland' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G",
+      "sheet_row": 37
+    },
+    {
+      "name": "Ireland 2",
+      "database_name": "Ireland 2",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='Ireland 2' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 38
+    },
+    {
+      "name": "India",
+      "database_name": "India",
+      "query": "SELECT *\n    FROM charts\n    WHERE modified_at LIKE '2026-11-23%'\n      AND chart ='India' \n    ORDER BY modified_at ASC\n    LIMIT 2\\G;",
+      "sheet_row": 39
+    }
+  ],
+  "refreshed_at": "2026-12-03T10:22:05.602208+05:30"
+}

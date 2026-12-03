@@ -1,0 +1,298 @@
+[
+  {
+    "chart": "Spain",
+    "url": "https://www.elportaldemusica.es/lists/top-100-albums/2026/42",
+    "effective_url": "https://www.elportaldemusica.es/lists/top-100-albums/2026/42",
+    "status": 200,
+    "file": "ce42aa75587d918a.html",
+    "bytes": 351615
+  },
+  {
+    "chart": "Sweden",
+    "url": "https://sverigetopplistan.se/chart/54/",
+    "effective_url": "https://sverigetopplistan.se/chart/54/",
+    "status": 200,
+    "file": "2e054bdab0585f6a.html",
+    "bytes": 167702
+  },
+  {
+    "chart": "Hungary",
+    "url": "https://slagerlistak.hu/album-top-40-slagerlista",
+    "effective_url": "https://slagerlistak.hu/album-top-40-slagerlista",
+    "status": 200,
+    "file": "e58ea685534f97bc.html",
+    "bytes": 93123
+  },
+  {
+    "chart": "Greece",
+    "url": "https://www.ifpi.gr/charts_en.html",
+    "effective_url": "https://www.ifpi.gr/charts_en.html",
+    "status": 200,
+    "file": "1ec48eb04e061759.html",
+    "bytes": 553287
+  },
+  {
+    "chart": "Norway",
+    "url": "https://acharts.co/norway_albums_top_40",
+    "effective_url": "https://acharts.co/norway_albums_top_40",
+    "status": 200,
+    "file": "39472b0de8dff680.html",
+    "bytes": 147170
+  },
+  {
+    "chart": "Finland",
+    "url": "https://ifpi.fi/lista/albumit/",
+    "effective_url": "https://ifpi.fi/lista/albumit/",
+    "status": 200,
+    "file": "0c938e91ae07845c.html",
+    "bytes": 104429
+  },
+  {
+    "chart": "Italy",
+    "url": "https://www.fimi.it/top-of-the-music/classifiche/",
+    "effective_url": "https://www.fimi.it/top-of-the-music/classifiche/",
+    "status": 200,
+    "file": "f316dcf0a057ecce.html",
+    "bytes": 244208
+  },
+  {
+    "chart": "Denmark",
+    "url": "https://www.hitlisten.nu/",
+    "effective_url": "https://www.hitlisten.nu/",
+    "status": 200,
+    "file": "e7389d578f109047.html",
+    "bytes": 209440
+  },
+  {
+    "chart": "Austria",
+    "url": "https://oe3.orf.at/charts/stories/oe3austriatop40longplay/",
+    "effective_url": "https://oe3.orf.at/charts/stories/oe3austriatop40longplay/",
+    "status": 200,
+    "file": "a2c514620f6fb561.html",
+    "bytes": 42307
+  },
+  {
+    "chart": "France",
+    "url": "https://snepmusique.com/les-tops/le-top-de-la-semaine/top-albums/",
+    "effective_url": "https://snepmusique.com/les-tops/le-top-de-la-semaine/top-albums/",
+    "status": 200,
+    "file": "37ca943542273b7f.html",
+    "bytes": 413842
+  },
+  {
+    "chart": "Germany",
+    "url": "https://www.offiziellecharts.de/charts/album",
+    "effective_url": "https://www.offiziellecharts.de/charts/album",
+    "status": 403,
+    "file": "c4ee7376488a30f6.html",
+    "bytes": 391
+  },
+  {
+    "chart": "New Zealand",
+    "url": "https://aotearoamusiccharts.co.nz/charts/albums",
+    "effective_url": "https://aotearoamusiccharts.co.nz/charts/albums",
+    "status": 200,
+    "file": "64ecadf6c1c1aa43.html",
+    "bytes": 448412
+  },
+  {
+    "chart": "UK2",
+    "url": "https://www.officialcharts.com/charts/official-compilations-chart/",
+    "effective_url": "https://www.officialcharts.com/charts/official-compilations-chart/",
+    "status": 200,
+    "file": "28aecc58a258f06c.html",
+    "bytes": 877663
+  },
+  {
+    "chart": "Switzerland",
+    "url": "https://acharts.co/swiss_albums_top_100",
+    "effective_url": "https://acharts.co/swiss_albums_top_100",
+    "status": 200,
+    "file": "88f284b385781619.html",
+    "bytes": 280705
+  },
+  {
+    "chart": "Australia",
+    "url": "https://www.aria.com.au/charts/albums-chart",
+    "effective_url": "https://www.aria.com.au/charts/albums-chart",
+    "status": 200,
+    "file": "7865c500ef0285d6.html",
+    "bytes": 186860
+  },
+  {
+    "chart": "Australia 2",
+    "url": "https://www.aria.com.au/charts/compilation-albums-chart",
+    "effective_url": "https://www.aria.com.au/charts/compilation-albums-chart",
+    "status": 200,
+    "file": "f7cbde659209fd7e.html",
+    "bytes": 92342
+  },
+  {
+    "chart": "Japan",
+    "url": "https://www.oricon.co.jp/rank/ja/w/2026-10-26/",
+    "effective_url": "https://www.oricon.co.jp/rank/ja/w/2026-10-26/",
+    "status": 200,
+    "file": "0c61c835c4873e7b.html",
+    "bytes": 133923
+  },
+  {
+    "chart": "Netherlands",
+    "url": "https://kworb.net/charts/aitunes/nl.html",
+    "effective_url": "https://kworb.net/charts/aitunes/nl.html",
+    "status": 200,
+    "file": "1ce77a2678f7f901.html",
+    "bytes": 24860
+  },
+  {
+    "chart": "Belgium",
+    "url": "https://kworb.net/charts/aitunes/be.html",
+    "effective_url": "https://kworb.net/charts/aitunes/be.html",
+    "status": 200,
+    "file": "99297154e5694f4e.html",
+    "bytes": 25401
+  },
+  {
+    "chart": "Portugal",
+    "url": "https://kworb.net/charts/apple_a/pt.html",
+    "effective_url": "https://kworb.net/charts/apple_a/pt.html",
+    "status": 200,
+    "file": "7e6e79557e80dc69.html",
+    "bytes": 23399
+  },
+  {
+    "chart": "Malta",
+    "url": "https://kworb.net/charts/aitunes/mt.html",
+    "effective_url": "https://kworb.net/charts/aitunes/mt.html",
+    "status": 200,
+    "file": "db25d07d7ee0bf61.html",
+    "bytes": 12236
+  },
+  {
+    "chart": "Bulgaria",
+    "url": "https://kworb.net/charts/apple_a/bg.html",
+    "effective_url": "https://kworb.net/charts/apple_a/bg.html",
+    "status": 200,
+    "file": "9e28840e36622ebb.html",
+    "bytes": 23293
+  },
+  {
+    "chart": "Croatia",
+    "url": "https://kworb.net/charts/apple_a/hr.html",
+    "effective_url": "https://kworb.net/charts/apple_a/hr.html",
+    "status": 200,
+    "file": "ed76d9028690c3c5.html",
+    "bytes": 23439
+  },
+  {
+    "chart": "Czech Republic",
+    "url": "https://kworb.net/charts/aitunes/cz.html",
+    "effective_url": "https://kworb.net/charts/aitunes/cz.html",
+    "status": 200,
+    "file": "b75b10dfa76eea12.html",
+    "bytes": 12337
+  },
+  {
+    "chart": "Poland",
+    "url": "https://kworb.net/charts/aitunes/pl.html",
+    "effective_url": "https://kworb.net/charts/aitunes/pl.html",
+    "status": 200,
+    "file": "fafe0ced67a74fe3.html",
+    "bytes": 21768
+  },
+  {
+    "chart": "Brazil",
+    "url": "https://kworb.net/charts/aitunes/br.html",
+    "effective_url": "https://kworb.net/charts/aitunes/br.html",
+    "status": 200,
+    "file": "bdb099b48cd7448e.html",
+    "bytes": 24344
+  },
+  {
+    "chart": "Cyprus",
+    "url": "https://kworb.net/charts/aitunes/cy.html",
+    "effective_url": "https://kworb.net/charts/aitunes/cy.html",
+    "status": 200,
+    "file": "6237433ed9f44874.html",
+    "bytes": 12626
+  },
+  {
+    "chart": "Slovakia",
+    "url": "https://kworb.net/charts/aitunes/sk.html",
+    "effective_url": "https://kworb.net/charts/aitunes/sk.html",
+    "status": 200,
+    "file": "bd3d3792302477dd.html",
+    "bytes": 12872
+  },
+  {
+    "chart": "Lithuania",
+    "url": "https://kworb.net/charts/apple_a/lt.html",
+    "effective_url": "https://kworb.net/charts/apple_a/lt.html",
+    "status": 200,
+    "file": "a6634fe42a09a7c6.html",
+    "bytes": 23578
+  },
+  {
+    "chart": "Romania",
+    "url": "https://kworb.net/charts/aitunes/ro.html",
+    "effective_url": "https://kworb.net/charts/aitunes/ro.html",
+    "status": 200,
+    "file": "61ab3b0a1f976bbc.html",
+    "bytes": 22610
+  },
+  {
+    "chart": "Estonia",
+    "url": "https://kworb.net/charts/aitunes/ee.html",
+    "effective_url": "https://kworb.net/charts/aitunes/ee.html",
+    "status": 200,
+    "file": "5cfa83c32ba13264.html",
+    "bytes": 12233
+  },
+  {
+    "chart": "Latvia",
+    "url": "https://kworb.net/charts/apple_a/lv.html",
+    "effective_url": "https://kworb.net/charts/apple_a/lv.html",
+    "status": 200,
+    "file": "3794155a45153d48.html",
+    "bytes": 23903
+  },
+  {
+    "chart": "Slovenia",
+    "url": "https://kworb.net/charts/aitunes/si.html",
+    "effective_url": "https://kworb.net/charts/aitunes/si.html",
+    "status": 200,
+    "file": "9fba969f966c0cc6.html",
+    "bytes": 12488
+  },
+  {
+    "chart": "Luxembourg",
+    "url": "https://kworb.net/charts/aitunes/lu.html",
+    "effective_url": "https://kworb.net/charts/aitunes/lu.html",
+    "status": 200,
+    "file": "86a56e60a520ea5e.html",
+    "bytes": 14003
+  },
+  {
+    "chart": "Mexico",
+    "url": "https://kworb.net/charts/apple_a/mx.html",
+    "effective_url": "https://kworb.net/charts/apple_a/mx.html",
+    "status": 200,
+    "file": "af122d118c05bb17.html",
+    "bytes": 23056
+  },
+  {
+    "chart": "Ireland",
+    "url": "https://www.irma.ie/irish-charts/albums/",
+    "effective_url": "https://www.irma.ie/irish-charts/albums/",
+    "status": 200,
+    "file": "37480355588d38e9.html",
+    "bytes": 82522
+  },
+  {
+    "chart": "Ireland 2",
+    "url": "https://www.irma.ie/irish-charts/compilations/",
+    "effective_url": "https://www.irma.ie/irish-charts/compilations/",
+    "status": 200,
+    "file": "f0eab8dfff8febe9.html",
+    "bytes": 82538
+  }
+]

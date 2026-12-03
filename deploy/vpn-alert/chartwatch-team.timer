@@ -1,0 +1,7 @@
+[Unit]
+Description=Check for a newly completed six-hour chart report
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+[Install]
+WantedBy=timers.target

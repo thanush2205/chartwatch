@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Chartwatch · International chart validation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b6b50'/%3E%3Cpath d='M9 20v-6m7 10V8m7 12v-6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<svg class="icon-definitions" aria-hidden="true"><defs>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 16v-5m7 9V4m7 12v-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8M12 13v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .5-1.5 1-1.5 2M12 17h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8A8 8 0 0 0 6 5L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></symbol>
+</defs></svg>
+
+<aside class="sidebar">
+  <a href="/" class="brand"><span class="brand-mark"><svg><use href="#i-chart"/></svg></span><span>chartwatch<span class="brand-dot">.</span></span></a>
+  <div class="workspace-tag"><span class="workspace-avatar">IC</span><span>International Charts<small>Validation workspace</small></span></div>
+  <p class="nav-caption">WORKSPACE</p>
+  <button id="nav-validation" class="nav-link active"><svg><use href="#i-grid"/></svg>Validation<span class="nav-active-dot"></span></button>
+  <button id="nav-history" class="nav-link"><svg><use href="#i-clock"/></svg>Saved reports<span id="history-count" class="nav-number">0</span></button>
+  <a class="nav-link" id="sidebar-sheet" href="#" target="_blank" rel="noopener"><svg><use href="#i-sheet"/></svg>Chart queries<svg class="nav-external"><use href="#i-arrow"/></svg></a>
+  <div class="sidebar-bottom"><div class="access-card"><span class="small-lock"><svg><use href="#i-lock"/></svg></span><strong>Read-only by design</strong><p>Your database stays untouched.<br>Only local reports are saved.</p></div><div class="sidebar-footer"><span class="live-dot"></span>Local workspace<span class="version">v1.0</span></div></div>
+</aside>
+
+<main>
+  <header class="topbar"><div class="breadcrumb">Workspace<span>/</span><strong id="breadcrumb-page">Chart validation</strong></div><span class="timezone"><svg><use href="#i-clock"/></svg>India Standard Time<span class="timezone-offset">UTC +05:30</span></span></header>
+  <div class="page">
+    <section class="page-heading"><div><div class="eyebrow"><span></span>DATA QUALITY</div><h1 id="page-title">Chart validation</h1><p id="page-description">One place to check your database against the official chart sources.</p></div><div class="readonly-badge"><svg><use href="#i-lock"/></svg>Read-only database</div></section>
+
+    <section id="validation-view">
+      <div class="chart-sync"><a id="latest-international" hidden>Latest International Charts report</a><button id="refresh-charts" type="button" class="secondary-button"><svg><use href="#i-refresh"/></svg>Refresh charts from Google Sheet</button><span id="chart-sync-status" role="status"></span></div>
+      <section class="crawl-panel" aria-labelledby="crawl-heading">
+        <div class="crawl-heading"><div><h2 id="crawl-heading">New database records</h2><p id="crawl-day"></p></div><div class="crawl-status-controls"><label for="crawl-status-date">Date<input id="crawl-status-date" type="date" aria-label="Crawl status date"></label><button id="load-crawl" type="button" class="secondary-button">Check status</button></div></div>
+        <p id="crawl-message" class="crawl-message" role="status">Click Check status to read the selected date.</p>
+        <div id="crawl-results" hidden></div>
+        <p class="crawl-help">Based on <code>created_at</code> for the selected date. Each card shows the latest record creation time in database time. An existing row may have been refreshed without changing its creation date.</p>
+      </section>
+      <form id="validation-form" class="filter-card">
+        <div class="filter-top"><span class="section-label">SET UP YOUR VALIDATION</span><a id="source-link" href="#" target="_blank" rel="noopener"><svg><use href="#i-sheet"/></svg><span id="source-count">Loading chart queries</span><svg class="tiny-icon"><use href="#i-arrow"/></svg></a></div>
+        <div class="filter-grid">
+          <label class="filter-field"><span>Validation date</span><input id="date-input" type="date" required aria-describedby="date-help"><small id="date-help">Records modified on this date</small></label>
+          <label class="filter-field chart-field"><span>Chart</span><select id="chart-select" required aria-label="Chart name"><option>Loading charts…</option></select><small>Names imported from column A</small></label>
+          <label class="filter-field"><span>Record selection</span><select id="sample-select"><option value="first">First 5 records</option><option value="last">Last 5 records</option><option value="both" selected>First 5 + last 5 records</option><option value="all">All records</option></select><small id="sample-help">Earliest and latest modified records</small></label>
+          <button type="submit" id="run-button" class="primary-button"><svg><use href="#i-play"/></svg><span>Run validation</span></button>
+        </div>
+        <div class="screen-route"><span><svg><use href="#i-lock"/></svg>CONNECTION PATH</span><code>SSH <b>→</b> sudo -i <b>→</b> chartmonitor <b>→</b> dedicated monitoring window</code><small>Reuses the session connection; reconnects only when inactive</small></div>
+      </form>
+
+      <section class="crawl-panel" aria-labelledby="billboard-heading">
+        <div class="crawl-heading"><div><h2 id="billboard-heading">Billboard · BILLBOARDRT</h2><p>Charts with records created in the last 30 days. Each check compares the first and last five modified records in the latest stored edition with Billboard’s archive.</p></div>
+        <div class="crawl-status-controls"><a id="latest-billboard" hidden>Latest Billboard report</a><button type="button" id="billboard-button" class="secondary-button">Run Billboard validation</button></div></div>
+      </section>
+
+      <section class="crawl-panel"><div class="crawl-heading"><div><h2>USA Singles Top 40</h2><p>TOP40CHARTSDB · One row modified on the selected date</p></div><div class="crawl-status-controls"><a id="latest-singles" hidden>Latest USA Singles report</a><label>Modified date<input type="date" id="singles-date" required></label><button id="singles-button" type="button" class="secondary-button">Check USA singles</button></div></div></section>
+      <section class="crawl-panel" aria-labelledby="lastfm-heading">
+        <div class="crawl-heading"><div><h2 id="lastfm-heading">Last.fm</h2><p>Check up to five Top Artists records and one Top Tracks record for the selected date against the current Last.fm API.</p></div>
+        <div class="crawl-status-controls"><a id="latest-lastfm" hidden>Latest Last.fm report</a><label for="lastfm-date">Validation date<input type="date" id="lastfm-date" required></label><button id="lastfm-button" type="button" class="secondary-button">Check Last.fm</button></div></div>
+      </section>
+      <div id="notice" class="notice" role="alert" hidden></div>
+      <section id="progress-panel" class="progress-panel" hidden aria-live="polite"><div class="progress-row"><span class="spinner"></span><strong id="progress-title">Preparing validation…</strong><span id="progress-percentage">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div><p id="progress-description">Using the shared server session; setting up the chartmonitor monitoring window only when connecting.</p></section>
+
+      <div class="results-title-row"><div><h2>Validation overview</h2><span id="run-context">Select a chart and date to get started</span></div><div class="report-actions"><a id="save-local" class="secondary-button" href="#" download hidden><svg><use href="#i-download"/></svg>Save to local</a><a id="report-link" class="secondary-button" href="#" target="_blank" hidden><svg><use href="#i-arrow"/></svg>Full report</a></div></div>
+      <section class="metrics" aria-label="Validation totals">
+        <button type="button" class="metric" data-metric-filter="all" aria-pressed="false" title="Click to filter; click again to show all results" disabled><div class="metric-label">Records compared<span class="metric-icon neutral"><svg><use href="#i-database"/></svg></span></div><strong id="metric-records">—</strong><span id="metric-records-note">First or last rows of each chart</span></button>
+        <button type="button" class="metric" data-metric-filter="correct" aria-pressed="false" title="Click to filter; click again to show all results" disabled><div class="metric-label">Matching fields<span class="metric-icon green"><svg><use href="#i-check"/></svg></span></div><strong id="metric-correct">—</strong><span><i class="legend-dot green-dot"></i>Database and website agree</span></button>
+        <button type="button" class="metric" data-metric-filter="incorrect" aria-pressed="false" title="Click to filter; click again to show all results" disabled><div class="metric-label">Incorrect fields<span class="metric-icon red"><svg><use href="#i-alert"/></svg></span></div><strong id="metric-incorrect">—</strong><span><i class="legend-dot red-dot"></i>Values that need your review</span></button>
+        <button type="button" class="metric" data-metric-filter="unverified" aria-pressed="false" title="Click to filter; click again to show all results" disabled><div class="metric-label">Unable to verify<span class="metric-icon amber"><svg><use href="#i-help"/></svg></span></div><strong id="metric-unverified">—</strong><span><i class="legend-dot amber-dot"></i>Missing evidence or unconfirmed chart edition</span></button>
+      </section>
+
+      <div class="content-grid">
+        <section class="comparison-panel">
+          <div class="panel-tabs" role="tablist" aria-label="Result views"><button class="panel-tab selected" data-tab="comparison" role="tab" aria-selected="true">Comparison<span id="record-count" class="count-chip">0</span></button><button class="panel-tab" data-tab="records" role="tab" aria-selected="false">Database records</button><button class="panel-tab" data-tab="website" role="tab" aria-selected="false">Website</button><button class="panel-tab" data-tab="activity" role="tab" aria-selected="false">Activity<span id="activity-pulse"></span></button><button id="download-json" class="icon-button export-button" title="Download this result as JSON" aria-label="Download result as JSON" disabled><svg><use href="#i-download"/></svg></button></div>
+          <div id="comparison-tab" class="tab-content">
+            <div class="table-toolbar"><label class="search-box"><svg><use href="#i-search"/></svg><input id="field-search" type="search" placeholder="Search fields or values…" aria-label="Search comparison fields"></label><select id="status-filter" aria-label="Filter by result"><option value="all">All results</option><option value="incorrect">❌ Incorrect only</option><option value="correct">✅ Matching only</option><option value="unverified">⚪ Unable to verify</option></select></div>
+            <div id="comparison-content"><div class="empty-state"><div class="empty-visual"><span class="empty-db"><svg><use href="#i-database"/></svg></span><span class="empty-connection">···</span><span class="empty-globe"><svg><use href="#i-globe"/></svg></span><span class="empty-check"><svg><use href="#i-check"/></svg></span></div><h3>Ready for a closer look</h3><p>Choose your date and chart above.<br>We’ll compare the database and website, field by field.</p><span class="empty-tag">11 fields checked per record</span></div></div>
+          </div>
+          <div id="records-tab" class="tab-content" hidden><div id="database-content" class="empty-text">The full database records will appear here after validation.</div></div>
+          <div id="website-tab" class="tab-content" hidden>
+            <div class="website-toolbar"><label for="website-record">Publisher source</label><select id="website-record" aria-label="Website record"></select><a id="website-external" class="secondary-button" target="_blank" rel="noopener noreferrer" hidden>Open live website ↗</a></div>
+            <div id="website-db" class="website-db"></div>
+            <div id="website-empty" class="empty-text">Open a saved report or run validation to view its reference websites.</div>
+          </div>
+          <div id="activity-tab" class="tab-content" hidden><div id="activity-content" class="empty-text">Run activity will appear here. No database writes are performed.</div></div>
+          <div class="panel-footnote"><svg><use href="#i-help"/></svg><span>A missing website field stays unverified. It is never counted as a match.</span></div>
+        </section>
+
+        <aside class="right-column">
+          <section class="query-panel"><div class="small-panel-heading"><span><svg><use href="#i-database"/></svg>Query preview</span><button id="copy-query" class="icon-button" title="Copy query" aria-label="Copy generated query"><svg><use href="#i-copy"/></svg></button></div><div class="query-caption"><span class="query-status-dot"></span>SELECT only<span id="query-number">1 query</span></div><pre id="query-preview" aria-label="Generated read-only SQL"><code>Loading query template…</code></pre><div class="query-footer"><svg><use href="#i-lock"/></svg>chartmonitor · dedicated window · SELECT only</div></section>
+          <section class="about-panel"><span class="small-panel-eyebrow">HOW IT WORKS</span><ol><li><span>1</span><div><strong>Choose your records</strong><p>Your selected date and chart fill the query from column C.</p></div></li><li><span>2</span><div><strong>Read the reference website</strong><p>Each record’s reference URL is checked directly in Python.</p></div></li><li><span>3</span><div><strong>Review the differences</strong><p>Compare both values and inspect all original database fields.</p></div></li></ol></section>
+          <section class="recent-panel"><div class="recent-title"><h3>Recent reports</h3><button id="view-all-reports">View all <span>→</span></button></div><div id="recent-reports" class="recent-empty">No saved reports yet.</div></section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="history-view" hidden><div class="history-heading"><h2>Saved validation reports</h2><button id="refresh-history" class="secondary-button"><svg><use href="#i-refresh"/></svg>Refresh</button></div><p class="history-description">Your dashboard runs and existing daily reports, saved on this computer.</p><div id="history-content"></div></section>
+    <footer class="page-footer"><span><svg><use href="#i-lock"/></svg>Read-only queries. Local reports. Your data stays in your workspace.</span><span>International Charts · Chartwatch</span></footer>
+  </div>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

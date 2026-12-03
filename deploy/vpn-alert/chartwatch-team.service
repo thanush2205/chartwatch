@@ -1,0 +1,14 @@
+[Unit]
+Description=Deliver the current six-hour ChartWatch team digest
+[Service]
+Type=oneshot
+User=chartwatch-alert
+EnvironmentFile=-/etc/chartwatch/team-recipients
+ExecStart=/usr/bin/python3 /usr/local/lib/chartwatch-vpn-alert/team_digest.py
+StateDirectory=chartwatch-vpn-alert
+UMask=0077
+KeyringMode=shared
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+NoNewPrivileges=yes

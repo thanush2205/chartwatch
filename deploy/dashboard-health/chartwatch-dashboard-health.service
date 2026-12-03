@@ -1,0 +1,17 @@
+[Unit]
+Description=Monitor the public ChartWatch dashboard and alert the chart team
+[Service]
+Type=oneshot
+User=chartwatch-alert
+ExecStart=/usr/bin/python3 /usr/local/lib/chartwatch-vpn-alert/dashboard_health.py
+EnvironmentFile=/etc/chartwatch/dashboard-health.env
+EnvironmentFile=/etc/chartwatch/team-recipients
+StateDirectory=chartwatch-dashboard-health
+StateDirectoryMode=0700
+KeyringMode=shared
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+UMask=0077
+TimeoutStartSec=110

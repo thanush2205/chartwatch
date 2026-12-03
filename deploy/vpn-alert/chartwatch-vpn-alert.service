@@ -1,0 +1,15 @@
+[Unit]
+Description=Check ChartWatch VPN expiry and connectivity
+
+[Service]
+Type=oneshot
+User=chartwatch-alert
+ExecStart=/usr/bin/python3 /usr/local/lib/chartwatch-vpn-alert/vpn_alert.py
+StateDirectory=chartwatch-vpn-alert
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+KeyringMode=shared

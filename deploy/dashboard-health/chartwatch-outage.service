@@ -1,0 +1,21 @@
+[Unit]
+Description=Private ChartWatch outage webhook
+[Service]
+User=chartwatch-alert
+Group=chartwatch
+RuntimeDirectory=chartwatch-outage
+RuntimeDirectoryMode=0750
+StateDirectory=chartwatch-dashboard-health
+StateDirectoryMode=0700
+EnvironmentFile=/etc/chartwatch/team-recipients
+KeyringMode=shared
+ExecStart=/usr/bin/python3 /usr/local/lib/chartwatch-vpn-alert/outage_hook.py
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+UMask=0077
+[Install]
+WantedBy=multi-user.target

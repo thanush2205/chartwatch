@@ -1,0 +1,15 @@
+.venv/
+.env
+.env.*
+!.env.example
+reports/
+daily.log
+dashboard/runs/
+__pycache__/
+dashboard/website-repair-germany/
+.DS_Store
+*.py[cod]
+*.log
+*.pem
+*.key
+dashboard/*.png

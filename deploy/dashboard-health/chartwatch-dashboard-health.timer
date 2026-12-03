@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the public ChartWatch site every minute
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Persistent=true
+[Install]
+WantedBy=timers.target

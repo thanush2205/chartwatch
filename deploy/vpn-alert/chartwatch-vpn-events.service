@@ -1,0 +1,15 @@
+[Unit]
+Description=Check ChartWatch VPN when its interface or private route changes
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/bash -o pipefail -c '/usr/sbin/ip -o monitor link route address | while IFS= read -r change; do case "$$change" in *gpd0*|*192.0.2.10*) /usr/bin/systemctl start chartwatch-vpn-alert.service || true ;; esac; done'
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
