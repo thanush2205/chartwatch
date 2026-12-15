@@ -49,19 +49,20 @@ def usa_singles_sql(day):
         raise ValueError('Expected an ISO date')
     date.fromisoformat(day)
     return ("SELECT * FROM TOP40CHARTSDB.charts WHERE modified_at LIKE '" + day
-            + "%' AND chart = 'USA Singles Top 40' LIMIT 1")
+            + "%' AND chart = 'USA Singles Top 40' ORDER BY date DESC, this_week ASC, song_id ASC LIMIT 1001")
 
 
 def lastfm_sql(chart, day):
     from datetime import date, timedelta
-    limits = {'Top Artists': 5, 'Top Tracks': 1}
-    if chart not in limits or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day):
+    charts = ('Top Artists', 'Top Tracks')
+    if chart not in charts or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day):
         raise ValueError('Expected a Last.fm chart and ISO date')
     following = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     sample = (f"SELECT c.* FROM LASTFM_NEW.lfm_charts c WHERE c.chart='{chart}' "
             f"AND c.modified_at >= '{day}' AND c.modified_at < '{following}' "
-            "ORDER BY c.modified_at DESC,c.rank ASC,c.type,c.week,c.tag,c.entity_id "
-            f"LIMIT {limits[chart]}")
+            "AND c.week=(SELECT MAX(h.week) FROM LASTFM_NEW.lfm_charts h "
+            f"WHERE h.chart='{chart}' AND h.modified_at >= '{day}' AND h.modified_at < '{following}') "
+            "ORDER BY c.rank ASC,c.type,c.tag,c.entity_id LIMIT 1001")
     fields = "s.*,a.title AS artist_title"
     joins = " LEFT JOIN LASTFM_NEW.lfm_artist a ON a.uri_sk=BINARY s.artist_sk"
     if chart == 'Top Tracks':
@@ -71,10 +72,40 @@ def lastfm_sql(chart, day):
             + " ORDER BY s.modified_at DESC,s.rank ASC,s.type,s.week,s.tag,s.entity_id")
 
 
+def tivo_creation_sql(database, day):
+    """Build only the four configured, bounded daily creation reads."""
+    from datetime import date, timedelta
+
+    if not isinstance(day, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day):
+        raise ValueError('Expected an ISO date')
+    selected = date.fromisoformat(day)
+    following = (selected + timedelta(days=1)).isoformat()
+    discovery = {'BillboardRT': ('BILLBOARDRT.Charts', 'chart_name'),
+                 'top40charts': ('TOP40CHARTSDB.charts', 'chart')}
+    if database in discovery:
+        since = (selected - timedelta(days=29)).isoformat()
+        table, chart = discovery[database]
+        return (f"SELECT TRIM({chart}) AS chart_name, "
+                f"SUM(CASE WHEN created_at >= '{day}' THEN 1 ELSE 0 END) AS records_created "
+                f"FROM {table} WHERE created_at >= '{since}' AND created_at < '{following}' "
+                f"GROUP BY TRIM({chart}) ORDER BY chart_name LIMIT 501")
+    sources = {
+        'INTERNATIONAL_CHARTS': ('INTERNATIONAL_CHARTS.charts', ''),
+        'lastfm': ('LASTFM_NEW.lfm_charts', " AND chart IN ('Top Artists', 'Top Tracks')"),
+    }
+    if database not in sources:
+        raise ValueError('Unknown creation summary database')
+    table, scope = sources[database]
+    return (f"SELECT TRIM(chart) AS chart_name, COUNT(*) AS records_created FROM {table} "
+            f"WHERE created_at >= '{day}' AND created_at < '{following}'{scope} "
+            "GROUP BY TRIM(chart) ORDER BY chart_name LIMIT 501")
+
+
 def validate_read_query(sql):
     """Only fixed date/chart reads and the creation summary may reach the terminal."""
     where = r"FROM charts WHERE modified_at LIKE '\d{4}-\d{2}-\d{2}%' AND chart = '[A-Za-z0-9 _-]+'"
-    shapes = [r'SELECT \* ' + where + r' ORDER BY modified_at (ASC|DESC), this_week \1, date \1, album_title \1 LIMIT 5;?',
+    shapes = [r'SELECT \* ' + where + r' ORDER BY CAST\(this_week AS UNSIGNED\) (ASC|DESC), modified_at \1, date \1, album_title \1 LIMIT 5;?',
+              r'SELECT \* ' + where + r' ORDER BY modified_at (ASC|DESC), this_week \1, date \1, album_title \1 LIMIT 5;?',
               r'SELECT \* ' + where + r' ORDER BY modified_at ASC;?',
               r'SELECT COUNT\(\*\) AS total ' + where + r';?',
               r"SELECT TRIM\(chart\) AS chart_name, COUNT\(\*\) AS records_created, MIN\(created_at\) AS first_created, MAX\(created_at\) AS last_created FROM charts WHERE created_at LIKE '\d{4}-\d{2}-\d{2}%' GROUP BY TRIM\(chart\) ORDER BY chart_name ASC;?"]
@@ -83,6 +114,10 @@ def validate_read_query(sql):
         raise ValueError('Terminal control characters are not allowed in SQL')
     normalized = ' '.join(sql.split())
     statement = normalized.removesuffix(';')
+    tivo_day = re.search(r"created_at >= '([0-9]{4}-[0-9]{2}-[0-9]{2})'", statement)
+    if tivo_day and any(statement == tivo_creation_sql(database, tivo_day[1])
+                        for database in ('INTERNATIONAL_CHARTS', 'BillboardRT', 'top40charts', 'lastfm')):
+        return statement
     lastfm = re.search(r"c.chart='(Top Artists|Top Tracks)' AND c.modified_at >= '([0-9]{4}-[0-9]{2}-[0-9]{2})'", statement)
     if lastfm and statement == lastfm_sql(*lastfm.groups()):
         return statement

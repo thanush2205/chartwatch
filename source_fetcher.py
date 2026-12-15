@@ -140,6 +140,13 @@ def fetch(url, targets, evidence_dir, spain, kworb):
         try:
             response = session.get(url, timeout=45)
             snapshot.update(html=decode(response), effective_url=response.url, status=response.status_code)
+            if ((urlsplit(url).hostname or '').removeprefix('www.') == 'oricon.co.jp'
+                    and response.headers.get('cf-mitigated', '').strip().lower() == 'challenge'):
+                challenge = True
+                ray_id = response.headers.get('cf-ray', '').strip()
+                snapshot['cf_ray'] = ray_id or None
+                reference = f', Ray ID {ray_id}' if re.fullmatch(r'[0-9A-Fa-f]{8,32}(?:-[A-Z]{3})?', ray_id) else ''
+                raise ValueError(f'Oricon returned a Cloudflare challenge (HTTP {response.status_code}{reference})')
             response.raise_for_status()
             if 'Please wait while your request is being verified' in snapshot['html'] and 'One moment, please...' in snapshot['html']:
                 challenge = True

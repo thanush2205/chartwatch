@@ -28,8 +28,12 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 sys.path.insert(0, str(PROJECT))
 import validate_charts as validator
+from chart_sampling import RANK_MODES
 from chartwatch_digest import RUN_ID_PATTERN
-from screen_connection import ScreenConnection, ScreenSession
+from dashboard.screen_connection import (
+    INTERNATIONAL_EDITION_RANKS_SQL, ScreenConnection, ScreenSession, tivo_creation_sql,
+)
+from tivo_daily_evidence import DATABASES as TIVO_DATABASES, creation_domain, validate_day
 
 IST = ZoneInfo('Asia/Kolkata')
 RUNS = HERE / 'runs'
@@ -94,13 +98,11 @@ def refresh_catalog():
     # The standalone dashboard cannot invoke desktop connectors. Read Google's
     # public CSV export directly; do not alter sharing or write to the sheet.
     sheet_id = previous['spreadsheet_id']
-    if sheet_id == 'YOUR_SPREADSHEET_ID':
-        raise ValueError('Configure a Google Sheet to refresh the saved chart list.')
     if not re.fullmatch(r'[A-Za-z0-9_-]+', sheet_id):
         raise ValueError('Invalid spreadsheet identifier')
     try:
         response = requests.get('https://docs.google.com/spreadsheets/d/' + sheet_id + '/export',
-            params={'format': 'csv', 'gid': os.environ.get('CHARTWATCH_SHEET_GID', '0'), 'range': 'A1:C10000'}, timeout=30)
+            params={'format': 'csv', 'gid': '2114995602', 'range': 'A1:C10000'}, timeout=30)
         response.raise_for_status()
         if 'text/csv' not in response.headers.get('Content-Type', '') or len(response.content) > 5_000_000:
             raise ValueError('The sheet did not return a supported CSV export')
@@ -140,7 +142,7 @@ def selection(day, chart, sample):
     date.fromisoformat(day)
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day):
         raise ValueError('Choose an ISO calendar date')
-    if sample not in ('first', 'last', 'both', 'all'):
+    if sample not in ('first', 'last', 'both', *RANK_MODES):
         raise ValueError('Unknown record selection')
     catalog = read_catalog()
     chosen = catalog['charts'] if chart == '__all__' else [c for c in catalog['charts'] if c['name'] == chart]
@@ -149,11 +151,17 @@ def selection(day, chart, sample):
     return chosen
 
 
+def sample_modes(sample):
+    return {'both': ['first', 'last'], 'edges': ['top', 'bottom']}.get(sample, [sample])
+
+
 def query_spec(item, day, sample):
     parsed = parse_template(item['query'])
-    direction = 'DESC' if sample == 'last' else 'ASC'
+    direction = 'DESC' if sample in ('last', 'bottom') else 'ASC'
+    columns = (('CAST(this_week AS UNSIGNED)', 'modified_at', 'date', 'album_title')
+               if sample in ('top', 'bottom') else ('modified_at', 'this_week', 'date', 'album_title'))
     order = ('modified_at ASC' if sample == 'all' else
-             ', '.join(column + ' ' + direction for column in ('modified_at', 'this_week', 'date', 'album_title')))
+             ', '.join(column + ' ' + direction for column in columns))
     limit = '' if sample == 'all' else ' LIMIT 5'
     # Preserve the chart literal from column C, including Spain's trailing space.
     sql = 'SELECT * FROM charts WHERE modified_at LIKE %s AND chart = %s ORDER BY ' + order + limit
@@ -236,9 +244,40 @@ def run_creation_summary(job_id, day):
             ACTIVE = None
 
 
+def run_tivo_creation_summary(job_id, day):
+    global ACTIVE
+    try:
+        rosters = {
+            'INTERNATIONAL_CHARTS': [item['name'] for item in read_catalog()['charts']],
+            'top40charts': None,
+            'lastfm': ['Top Artists', 'Top Tracks'],
+            'BillboardRT': None,
+        }
+        connection = open_screen(on_event=lambda message: note(job_id, message, stage='screen'))
+        evidence = {}
+        for db in TIVO_DATABASES:
+            try:
+                rows = connection.execute_read(tivo_creation_sql(db, day))
+                if len(rows) >= 501:
+                    raise ValueError('Creation roster exceeded its bound')
+                evidence[db] = creation_domain(db, rows, names=rosters[db])
+            except (OSError, RuntimeError, ValueError, TypeError, KeyError):
+                evidence[db] = {'charts': {}, 'unavailable': True}
+        summary = {'date': day, 'fetched_at': datetime.now(IST).isoformat(), 'databases': evidence,
+                   'rolling_roster': 'BillboardRT and top40charts use the 30-day creation window ending on the selected date; '
+                                     'top40charts always includes USA Singles Top 40'}
+        note(job_id, 'TiVo creation summary ready.', state='complete', stage='complete',
+             progress=100, summary=summary)
+    except Exception:
+        note(job_id, 'TiVo creation summary unavailable.', state='error', stage='error',
+             error='Could not read the configured creation rosters')
+    finally:
+        with LOCK:
+            ACTIVE = None
+
+
 def international_missing(connection, database_chart, results, pages):
     """Find publisher ranks absent from a bounded complete DB edition read."""
-    from screen_connection import INTERNATIONAL_EDITION_RANKS_SQL
     candidates = defaultdict(set)
     for result in results:
         if result.get('edition_status') != 'matched':
@@ -288,9 +327,9 @@ def run_job(job_id, chosen, day, sample):
     try:
         note(job_id, 'Using the shared music server connection…', stage='screen', progress=5)
         connection = open_screen(on_event=lambda message: note(job_id, message, stage='screen'))
-        seen = {}
         for index, item in enumerate(chosen):
-            modes = ['first', 'last'] if sample == 'both' else [sample]
+            seen = {}
+            modes = sample_modes(sample)
             parsed = parse_template(item['query'])
             count_sql = ("SELECT COUNT(*) AS total FROM charts WHERE modified_at LIKE '" + day
                          + "%' AND chart = '" + parsed['chart'] + "'")
@@ -304,14 +343,21 @@ def run_job(job_id, chosen, day, sample):
                 if mode == 'all' and len(fetched) != counts[item['name']]:
                     raise RuntimeError('All-record read returned ' + str(len(fetched)) + ' rows, but the count was '
                                        + str(counts[item['name']]) + '. Data may have changed during the read; run validation again.')
-                if mode == 'last':
+                if mode in ('last', 'bottom'):
                     fetched.reverse()
+                occurrences = Counter()
                 for raw in fetched:
                     row = clean_record(raw)
-                    key = tuple(row.get(k) for k in ('chart', 'date', 'album_title', 'this_week'))
+                    if len(modes) == 1:
+                        records.append(dict(row, sample=mode))
+                        continue
+                    # Match only overlap across the two reads, retaining duplicate DB rows.
+                    identity = tuple(sorted(row.items()))
+                    occurrences[identity] += 1
+                    key = (identity, occurrences[identity])
                     if key in seen:
                         if seen[key]['sample'] != mode:
-                            seen[key]['sample'] = 'both'
+                            seen[key]['sample'] = sample
                         continue
                     row['sample'] = mode
                     seen[key] = row
@@ -358,7 +404,25 @@ def run_job(job_id, chosen, day, sample):
             ACTIVE = None
 
 
-def run_monitor_job(job_id, day, database):
+def monitor_options(kind, body):
+    allowed = {'sample'}
+    if kind in ('singles', 'lastfm'):
+        allowed.add('date')
+    if kind == 'lastfm':
+        allowed.add('chart')
+    if not isinstance(body, dict) or set(body) - allowed:
+        raise ValueError('Unexpected monitoring option')
+    sample = body.get('sample', 'top' if kind == 'lastfm' else 'edges')
+    chart = body.get('chart', '__all__')
+    if sample not in RANK_MODES or chart not in ('__all__', 'Top Artists', 'Top Tracks'):
+        raise ValueError('Invalid chart or row selection')
+    day = body.get('date', datetime.now(IST).date().isoformat())
+    if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+        raise ValueError('Use a valid date in YYYY-MM-DD format')
+    return day, chart, sample
+
+
+def run_monitor_job(job_id, day, database, chart, sample):
     global ACTIVE
     directory = RUNS / job_id
     try:
@@ -369,13 +433,13 @@ def run_monitor_job(job_id, day, database):
                   'origin': database, 'execution': {'database': database, 'screen': 'chartmonitor'}}
         if database == 'TOP40CHARTSDB':
             from top40_monitor import monitor as monitor_singles
-            report.update(monitor_singles(connection, directory, day))
+            report.update(monitor_singles(connection, directory, day, sample=sample))
         elif database == 'LASTFM_NEW':
             from lastfm_monitor import monitor as monitor_lastfm
-            report.update(monitor_lastfm(connection, directory, day, api_key=LASTFM_API_KEY))
+            report.update(monitor_lastfm(connection, directory, day, api_key=LASTFM_API_KEY, selection=chart, sample=sample))
         else:
             from billboard_monitor import monitor
-            report.update(monitor(connection, directory))
+            report.update(monitor(connection, directory, sample=sample))
         report['finished_at'] = datetime.now(IST).isoformat()
         validator.write_report(report, directory)
         note(job_id, database + ' report saved.', state='complete', stage='complete', progress=100,
@@ -420,6 +484,34 @@ def report_index():
             for path in root.glob('*/report.json'):
                 found[report_token(path)] = path
     return found
+
+
+def save_artist_recheck(token, text, chart='Top Artists'):
+    from lastfm_monitor import recheck_chart
+    source = report_index().get(token)
+    if not source or source.is_symlink() or source.parent.resolve().parent != RUNS.resolve():
+        raise ValueError('Choose a local Last.fm database report')
+    report = json.loads(source.read_text(encoding='utf-8'))
+    if report.get('origin') != 'LASTFM_NEW' or (report.get('recheck') and not report['recheck'].get('browser_import')):
+        raise ValueError('Choose an original Last.fm database run')
+    now = datetime.now(IST)
+    target = RUNS / (now.strftime('%Y-%m-%d_%H%M%S') + '_lastfm_' + uuid.uuid4().hex[:8])
+    with tempfile.TemporaryDirectory(dir=RUNS) as temp:
+        directory = Path(temp) / 'capture'
+        recheck_chart(report, text, directory, chart)
+        report['started_at'] = now.isoformat()
+        report['finished_at'] = datetime.now(IST).isoformat()
+        report['recheck']['report_id'] = token
+        samples = [r['database'] for c in report['charts'] for r in c['records']]
+        (directory / 'database_samples.json').write_text(json.dumps(samples, ensure_ascii=False), encoding='utf-8')
+        for item in (source.parent / 'evidence').glob('*.json'):
+            if re.fullmatch(r'[a-f0-9]{16}\.json', item.name) and not item.is_symlink():
+                copy = directory / 'evidence' / item.name
+                if not copy.exists():
+                    copy.write_bytes(item.read_bytes())
+        validator.write_report(report, directory)
+        directory.rename(target)
+    return report_token(target / 'report.json')
 
 
 def summarize_report(token, path):
@@ -482,13 +574,13 @@ class Handler(BaseHTTPRequestHandler):
                 data = read_catalog()
                 return self.respond({**data, 'today': datetime.now(IST).date().isoformat(),
                     'fields': validator.FIELDS, 'timezone': 'Asia/Kolkata', 'database_mode': 'read-only',
-                    'active_job': ACTIVE, 'execution_mode': 'screen', 'screen_name': 'chartmonitor', 'screen_window': 'dedicated monitor'})
+                    'lastfm_tracks_import': True, 'rank_selection': True, 'lastfm_import': True, 'active_job': ACTIVE, 'execution_mode': 'screen', 'screen_name': 'chartmonitor', 'screen_window': 'dedicated monitor'})
             if path == '/api/preview':
                 day = query.get('date', [''])[0]
                 sample = query.get('sample', ['first'])[0]
                 chosen = selection(day, query.get('chart', [''])[0], sample)
                 previews = [{'chart': item['name'], 'sample': mode, 'sql': query_spec(item, day, mode)[2]}
-                            for item in chosen for mode in (['first', 'last'] if sample == 'both' else [sample])]
+                            for item in chosen for mode in (sample_modes(sample))]
                 return self.respond({'queries': previews})
             if path == '/api/history':
                 items = []
@@ -543,38 +635,46 @@ class Handler(BaseHTTPRequestHandler):
         global ACTIVE
         if not self.trusted_request():
             return self.respond({'error': 'Local requests only'}, 403)
-        if self.path not in ('/api/runs', '/api/charts/refresh', '/api/crawl-summary', *MONITOR_ROUTES):
+        if self.path not in ('/api/runs', '/api/charts/refresh', '/api/crawl-summary', '/api/tivo-creation-summary', '/api/lastfm-artists', '/api/lastfm-tracks', *MONITOR_ROUTES):
             return self.respond({'error': 'Not found'}, 404)
         if not self.headers.get('Content-Type', '').startswith('application/json'):
             return self.respond({'error': 'JSON is required'}, 415)
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if length < 2 or length > 16000:
+            if length < 2 or length > (100000 if self.path == '/api/lastfm-tracks' else 16000):
                 raise ValueError('Invalid request size')
             body = json.loads(self.rfile.read(length))
+            if self.path in ('/api/lastfm-artists', '/api/lastfm-tracks'):
+                chart = 'Top Tracks' if self.path.endswith('-tracks') else 'Top Artists'
+                if not isinstance(body, dict) or set(body) != {'report_id', 'text'}:
+                    raise ValueError('Expected a report and chart capture')
+                return self.respond({'report_id': save_artist_recheck(body['report_id'], body['text'], chart)})
             if self.path in MONITOR_ROUTES:
                 kind, database = MONITOR_ROUTES[self.path]
-                day = datetime.now(IST).date().isoformat()
-                if kind == 'singles':
-                    day = date.fromisoformat(body['date']).isoformat()
-                elif kind == 'lastfm':
-                    if not isinstance(body, dict) or set(body) - {'date'}:
-                        raise ValueError('Only a validation date is accepted')
-                    try:
-                        requested_day = body.get('date', day)
-                        day = date.fromisoformat(requested_day).isoformat()
-                        if day != requested_day:
-                            raise ValueError()
-                    except (ValueError, TypeError):
-                        raise ValueError('Use a valid date in YYYY-MM-DD format')
+                day, chart, sample = monitor_options(kind, body)
                 with LOCK:
                     if ACTIVE:
                         return self.respond({'error': 'A validation is already running', 'job_id': ACTIVE}, 409)
                     job_id = datetime.now(IST).strftime('%Y-%m-%d_%H%M%S') + f'_{kind}_' + uuid.uuid4().hex[:8]
                     JOBS[job_id] = {'id': job_id, 'state': 'running', 'stage': 'queued', 'progress': 0,
-                                    'kind': kind, 'date': day, 'chart': '__all__', 'sample': 'both', 'events': []}
+                                    'kind': kind, 'date': day, 'chart': chart, 'sample': sample, 'events': []}
                     ACTIVE = job_id
-                threading.Thread(target=run_monitor_job, args=(job_id, day, database), daemon=True).start()
+                threading.Thread(target=run_monitor_job, args=(job_id, day, database, chart, sample), daemon=True).start()
+                return self.respond({'job_id': job_id}, 202)
+            if self.path == '/api/tivo-creation-summary':
+                if not isinstance(body, dict) or set(body) != {'date'}:
+                    raise ValueError('Only a validation date is accepted')
+                day = body['date']
+                if validate_day(day) != datetime.now(IST).date():
+                    raise ValueError('The daily TiVo workflow checks today in India')
+                with LOCK:
+                    if ACTIVE:
+                        return self.respond({'error': 'Wait for the current database task to finish'}, 409)
+                    job_id = datetime.now(IST).strftime('%Y-%m-%d_%H%M%S') + '_tivo_' + uuid.uuid4().hex[:8]
+                    JOBS[job_id] = {'id': job_id, 'kind': 'tivo-creation-summary', 'state': 'running',
+                                    'stage': 'queued', 'progress': 0, 'date': day, 'events': []}
+                    ACTIVE = job_id
+                threading.Thread(target=run_tivo_creation_summary, args=(job_id, day), daemon=True).start()
                 return self.respond({'job_id': job_id}, 202)
             if self.path == '/api/crawl-summary':
                 day = body['date']

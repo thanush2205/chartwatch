@@ -18,6 +18,10 @@ For live reads, configure the SSH and database hosts and users in your environme
 
 The optional deployment examples require your own dashboard URL, service configuration, MSG91 sender, recipients and approved templates. The VPN alert uses `CHARTWATCH_VPN_ADMIN_NUMBER`. The outage sender checks `CHARTWATCH_TEAM_NUMBERS` against `CHARTWATCH_OUTAGE_ALLOWLIST`. The public source excludes generated database reports and captured third-party HTML. Offline tests that replay those captures require separately supplied fixtures.
 
+## Chart selection
+
+Choose Top 5, Bottom 5, both ends, or all rows per chart. Last.fm supports Top Artists and Top Tracks separately or together. The website capture workflow compares Top Artists and Trending Tracks with stored rows by Last.fm profile or song link, and saves the website evidence with the report.
+
 ## Included charts
 
 Spain, Sweden, Hungary, Greece, Norway, Finland, Italy, Denmark, Austria, France, Germany, New Zealand, UK2, Switzerland, Australia, Australia 2, Japan, Netherlands, Belgium, Portugal, Malta, Bulgaria, Croatia, Czech Republic, Poland, Brazil, Cyprus, Slovakia, Lithuania, Romania, Estonia, Latvia, Slovenia, Luxembourg, Mexico, Ireland, Ireland 2.

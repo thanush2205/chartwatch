@@ -110,8 +110,6 @@ class ValidatorTests(unittest.TestCase):
 
     def test_spain_fixture(self):
         fixture = Path(__file__).parent / 'tests/fixtures/spain.html'
-        if not fixture.is_file():
-            self.skipTest('Publisher HTML capture is not bundled')
         entries = v.parse_spain(fixture.read_text(), 'https://www.elportaldemusica.es/lists/top-100-albums/2026/42')
         self.assertTrue(all('last_week' not in row for row in entries))
         stay = next(row for row in entries if row['position_trend']['value'] == 'STAY')
@@ -131,8 +129,6 @@ class ValidatorTests(unittest.TestCase):
 
     def test_kworb_does_not_invent_last_week_from_daily_change(self):
         fixture = Path(__file__).parent / 'tests/fixtures/kworb.html'
-        if not fixture.is_file():
-            self.skipTest('Publisher HTML capture is not bundled')
         entries = v.parse_kworb(fixture.read_text(), 'https://kworb.net/charts/apple_a/bg.html')
         self.assertEqual(entries[0]['chart']['value'], 'Bulgaria')
         self.assertEqual(entries[0]['artist_title']['value'], 'MONA')

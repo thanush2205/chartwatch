@@ -25,3 +25,14 @@ button.metric{font:inherit;text-align:left;color:inherit;width:100%;cursor:point
 .field-evidence summary,.publisher-row summary{cursor:pointer}
 .field-evidence p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4em 0}
 .publisher-row td,.publisher-row th{overflow-wrap:anywhere}
+
+.crawl-status-controls .rank-control[hidden]{display:none}
+.crawl-status-controls select,.crawl-status-controls input[type=date]{box-sizing:border-box;height:38px;border:1px solid #cfdad2;border-radius:7px;background:#fff;padding:0 10px;color:#253c30;font-weight:500;font-family:inherit;font-size:13px}
+.crawl-status-controls select:focus-visible{outline:2px solid #248456;outline-offset:2px}
+.crawl-heading:has(.rank-control) .crawl-status-controls{width:100%;gap:12px}
+.crawl-heading:has(.rank-control) .crawl-status-controls a{order:1;margin-left:auto;align-self:center}
+.crawl-heading:has(.rank-control) label{font-size:12px;font-weight:600;gap:6px}
+@media(max-width:640px){
+ .crawl-heading:has(.rank-control) .crawl-status-controls>*{width:100%;min-width:0}
+ .crawl-heading:has(.rank-control) .crawl-status-controls a{text-align:center}
+}

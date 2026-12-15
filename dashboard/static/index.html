@@ -51,26 +51,34 @@
         <div id="crawl-results" hidden></div>
         <p class="crawl-help">Based on <code>created_at</code> for the selected date. Each card shows the latest record creation time in database time. An existing row may have been refreshed without changing its creation date.</p>
       </section>
+      <p id="selection-version" class="notice" hidden>Restart the local dashboard to enable rank selection. Current checks use the original samples.</p>
       <form id="validation-form" class="filter-card">
         <div class="filter-top"><span class="section-label">SET UP YOUR VALIDATION</span><a id="source-link" href="#" target="_blank" rel="noopener"><svg><use href="#i-sheet"/></svg><span id="source-count">Loading chart queries</span><svg class="tiny-icon"><use href="#i-arrow"/></svg></a></div>
         <div class="filter-grid">
           <label class="filter-field"><span>Validation date</span><input id="date-input" type="date" required aria-describedby="date-help"><small id="date-help">Records modified on this date</small></label>
           <label class="filter-field chart-field"><span>Chart</span><select id="chart-select" required aria-label="Chart name"><option>Loading charts…</option></select><small>Names imported from column A</small></label>
-          <label class="filter-field"><span>Record selection</span><select id="sample-select"><option value="first">First 5 records</option><option value="last">Last 5 records</option><option value="both" selected>First 5 + last 5 records</option><option value="all">All records</option></select><small id="sample-help">Earliest and latest modified records</small></label>
+          <label class="filter-field"><span>Record selection</span><select id="sample-select"><option value="first">Earliest 5 modified</option><option value="last">Latest 5 modified</option><option value="both" selected>Earliest + latest 5</option><option value="all">All records</option></select><small id="sample-help">Earliest and latest modified records</small></label>
           <button type="submit" id="run-button" class="primary-button"><svg><use href="#i-play"/></svg><span>Run validation</span></button>
         </div>
         <div class="screen-route"><span><svg><use href="#i-lock"/></svg>CONNECTION PATH</span><code>SSH <b>→</b> sudo -i <b>→</b> chartmonitor <b>→</b> dedicated monitoring window</code><small>Reuses the session connection; reconnects only when inactive</small></div>
       </form>
 
       <section class="crawl-panel" aria-labelledby="billboard-heading">
-        <div class="crawl-heading"><div><h2 id="billboard-heading">Billboard · BILLBOARDRT</h2><p>Charts with records created in the last 30 days. Each check compares the first and last five modified records in the latest stored edition with Billboard’s archive.</p></div>
-        <div class="crawl-status-controls"><a id="latest-billboard" hidden>Latest Billboard report</a><button type="button" id="billboard-button" class="secondary-button">Run Billboard validation</button></div></div>
+        <div class="crawl-heading"><div><h2 id="billboard-heading">Billboard · BILLBOARDRT</h2><p>Latest stored edition of each chart active in the past 30 days.</p></div>
+        <div class="crawl-status-controls"><a id="latest-billboard" hidden>Latest Billboard report</a><label class="rank-control" hidden>Rows per chart<select id="billboard-sample"></select></label><button type="button" id="billboard-button" class="secondary-button">Run Billboard validation</button></div></div>
       </section>
 
-      <section class="crawl-panel"><div class="crawl-heading"><div><h2>USA Singles Top 40</h2><p>TOP40CHARTSDB · One row modified on the selected date</p></div><div class="crawl-status-controls"><a id="latest-singles" hidden>Latest USA Singles report</a><label>Modified date<input type="date" id="singles-date" required></label><button id="singles-button" type="button" class="secondary-button">Check USA singles</button></div></div></section>
+      <section class="crawl-panel"><div class="crawl-heading"><div><h2>USA Singles Top 40</h2><p>TOP40CHARTSDB · Rows modified on the selected date</p></div><div class="crawl-status-controls"><a id="latest-singles" hidden>Latest USA Singles report</a><label>Modified date<input type="date" id="singles-date" required></label><label class="rank-control" hidden>Rows per chart<select id="singles-sample"></select></label><button id="singles-button" type="button" class="secondary-button">Check USA singles</button></div></div></section>
       <section class="crawl-panel" aria-labelledby="lastfm-heading">
-        <div class="crawl-heading"><div><h2 id="lastfm-heading">Last.fm</h2><p>Check up to five Top Artists records and one Top Tracks record for the selected date against the current Last.fm API.</p></div>
-        <div class="crawl-status-controls"><a id="latest-lastfm" hidden>Latest Last.fm report</a><label for="lastfm-date">Validation date<input type="date" id="lastfm-date" required></label><button id="lastfm-button" type="button" class="secondary-button">Check Last.fm</button></div></div>
+        <div class="crawl-heading"><div><h2 id="lastfm-heading">Last.fm</h2><p>Latest crawl per chart on the selected date. Each chart uses the same row selection.</p></div>
+        <div class="crawl-status-controls"><a id="latest-lastfm" hidden>Latest Last.fm report</a><label for="lastfm-date">Validation date<input type="date" id="lastfm-date" required></label><label class="rank-control" hidden>Chart<select id="lastfm-chart"><option value="__all__">Both charts</option><option>Top Artists</option><option>Top Tracks</option></select></label><label class="rank-control" hidden>Rows per chart<select id="lastfm-sample"></select></label><button id="lastfm-button" type="button" class="secondary-button">Check Last.fm</button></div></div>
+        <details id="artist-import" class="capture-meta"><summary>Compare a Last.fm website capture</summary>
+          <p>Open a Last.fm database report, then copy the heading and entire table from <a href="https://www.last.fm/charts/top-artists" target="_blank" rel="noopener noreferrer">Top artists ↗</a> or <a href="https://www.last.fm/charts/trending-tracks" target="_blank" rel="noopener noreferrer">Trending tracks ↗</a> in English. Paste one chart at a time or choose the saved HTML page. ChartWatch uses Trending tracks for Top Tracks. Captures are reusable for one hour on the same database date.</p>
+          <input type="file" id="artist-file" accept=".html,.htm" aria-label="Saved Last.fm chart page">
+          <textarea id="artist-table" rows="3" aria-label="Last.fm chart table" placeholder="Paste the chart here" style="width:100%;margin:10px 0"></textarea>
+          <button id="compare-artists" type="button" class="secondary-button">Compare with saved DB rows</button>
+          <p id="artist-message" role="status"></p>
+        </details>
       </section>
       <div id="notice" class="notice" role="alert" hidden></div>
       <section id="progress-panel" class="progress-panel" hidden aria-live="polite"><div class="progress-row"><span class="spinner"></span><strong id="progress-title">Preparing validation…</strong><span id="progress-percentage">0%</span></div><div class="progress-track"><div id="progress-fill"></div></div><p id="progress-description">Using the shared server session; setting up the chartmonitor monitoring window only when connecting.</p></section>

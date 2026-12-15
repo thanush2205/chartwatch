@@ -1,5 +1,33 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+const rankLabels = {top:'Top 5', bottom:'Bottom 5', edges:'Top 5 + bottom 5', all:'All rows'};
+function setupRankControls(config) {
+  $('selection-version').hidden = !!config.rank_selection;
+  if (!config.rank_selection) return;
+  for (const label of document.querySelectorAll('.rank-control')) label.hidden = false;
+  for (const kind of ['billboard','singles','lastfm']) {
+    const select = $(kind+'-sample');
+    for (const [mode, label] of Object.entries(rankLabels)) select.add(new Option(label, mode));
+    select.value = kind === 'lastfm' ? 'top' : 'edges';
+  }
+  const ranked = document.createElement('optgroup');
+  ranked.label = 'By chart rank';
+  for (const [mode, label] of Object.entries(rankLabels)) ranked.append(new Option(label, mode));
+  const international = $('sample-select');
+  international.querySelector('[value="all"]').remove();
+  const modified = document.createElement('optgroup');
+  modified.label = 'By modification time';
+  modified.append(...international.options);
+  international.replaceChildren(ranked, modified);
+  international.value = 'both';
+}
+
+function restoreMonitor(kind, day, sample, chart) {
+  if (kind !== 'billboard') $(kind+'-date').value = day;
+  if (!state.config.rank_selection) return;
+  if (Object.hasOwn(rankLabels, sample)) $(kind+'-sample').value = sample;
+  if (kind === 'lastfm') $('lastfm-chart').value = chart || '__all__';
+}
 const state = { config: null, report: null, reportId: null, events: [], tab: 'comparison', busy: false, queries: [], history: [], poll: null, websiteRecords: [], crawlSummary: null, metricFilter: null };
 const labels = {correct: ['✓', 'Match'], incorrect: ['✕', 'Different'], unverified: ['–', 'Unverified']};
 const countries = {'Spain':'🇪🇸','Sweden':'🇸🇪','Hungary':'🇭🇺','Greece':'🇬🇷','Norway':'🇳🇴','Finland':'🇫🇮','Italy':'🇮🇹','Denmark':'🇩🇰','Austria':'🇦🇹','France':'🇫🇷','Germany':'🇩🇪','New Zealand':'🇳🇿','UK2':'🇬🇧','Switzerland':'🇨🇭','Australia':'🇦🇺','Australia 2':'🇦🇺','Japan':'🇯🇵','Netherlands':'🇳🇱','Belgium':'🇧🇪','Portugal':'🇵🇹','Malta':'🇲🇹','Bulgaria':'🇧🇬','Croatia':'🇭🇷','Czech Republic':'🇨🇿','Poland':'🇵🇱','Brazil':'🇧🇷','Cyprus':'🇨🇾','Slovakia':'🇸🇰','Lithuania':'🇱🇹','Romania':'🇷🇴','Estonia':'🇪🇪','Latvia':'🇱🇻','Slovenia':'🇸🇮','Luxembourg':'🇱🇺','Mexico':'🇲🇽','Ireland':'🇮🇪','Ireland 2':'🇮🇪'};
@@ -42,7 +70,7 @@ async function refreshPreview() {
     const highlighted = esc(text).replace(/\b(SELECT|FROM|WHERE|LIKE|AND|ORDER BY|ASC|DESC|LIMIT)\b/g,'<span class="sql-keyword">$1</span>').replace(/(&#39;[^\n]*?&#39;)/g,'<span class="sql-string">$1</span>');
     $('query-preview').innerHTML = highlighted + (result.queries.length > 2 ? `\n\n<span class="field-note">+ ${result.queries.length - 2} more queries</span>` : '');
     $('query-number').textContent = result.queries.length+' '+(result.queries.length===1?'query':'queries');
-    $('sample-help').textContent = $('sample-select').value === 'all' ? 'Every record for the selected chart and date' : $('sample-select').value === 'both' ? 'Up to 10 distinct records per chart' : $('sample-select').value === 'last' ? 'Latest records, descending date' : 'Earliest modified records';
+    $('sample-help').textContent = ['top','bottom','edges'].includes($('sample-select').value) ? 'By chart rank · overlap counted once' : $('sample-select').value === 'all' ? 'Every record for the selected chart and date' : $('sample-select').value === 'both' ? 'Up to 10 distinct records per chart' : $('sample-select').value === 'last' ? 'Latest records, descending date' : 'Earliest modified records';
   } catch (error) {notice(error.message);}
 }
 
@@ -95,7 +123,7 @@ function recordTitle(db) {
 }
 
 // Older captures used worldwide endpoints, including for records with a country.
-function lastfmComparisonView(chart) {
+function legacyLastfmView(chart) {
   const worldwide = record => !record.source?.scope && /^chart\.gettop(artists|tracks)$/i.test(record.source?.method);
   if (!chart.records.some(worldwide)) return chart;
   const records = chart.records.map(record => {
@@ -121,21 +149,41 @@ function lastfmComparisonView(chart) {
     state: chart.error ? chart.state : 'Worldwide capture · regional edition unverified'};
 }
 
+function lastfmComparisonView(saved) {
+  const chart = legacyLastfmView(saved);
+  const records = chart.records.map(record => {
+    const week = record.database.week;
+    if (!record.fields.week || !String(week ?? '').trim()) return record;
+    const fields = {...record.fields, week: {
+      db: week, website: week, status: 'correct', current_comparison: 'matched',
+      comparison_basis: 'database_crawl_start', evidence: '',
+      note: 'Crawl start copied from the database for display. Last.fm does not publish this timestamp.'
+    }};
+    const matching_note = record.matching_note?.replace('The stored region and snapshot time are unverified.', 'Region is unverified. Week mirrors the database crawl start.');
+    return {...record, fields, matching_note};
+  });
+  const counts = {};
+  for (const record of records) for (const cell of Object.values(record.fields)) {
+    const result = cell.current_comparison || 'unavailable';
+    counts[result] = (counts[result] || 0) + 1;
+  }
+  return {...chart, records, current_field_counts: counts};
+}
+
 function renderComparison() {
   if (!state.report) return;
   const filter = $('status-filter').value;
   const term = $('field-search').value.toLowerCase().trim();
   const allCharts = state.report.charts.length > 1;
   let blocks = [], visible = 0;
-  for (const savedChart of state.report.charts) {
-    const chart = state.report.origin === 'LASTFM_NEW' ? lastfmComparisonView(savedChart) : savedChart;
+  for (const chart of state.report.charts) {
     if (chart.summary_30_days && filter === 'all' && !term) {
       const {total_titles, latest_run} = chart.summary_30_days;
       blocks.push(`<div class="chart-empty"><strong>${esc(chart.chart)}</strong><p>${esc(total_titles)} distinct titles created in 30 days · latest creation timestamp ${esc(latest_run)} (DB time)</p>${chart.error ? `<p>${esc(chart.error)}</p>` : ''}</div>`);
     }
     if (state.report.origin === 'LASTFM_NEW' && filter === 'all' && !term) {
       const counts = chart.current_field_counts;
-      const current = counts ? `<p>Current API fields · ${esc(counts.matched || 0)} matched · ${esc(counts.different || 0)} different · ${esc(counts.unavailable || 0)} unavailable</p>` : '';
+      const current = counts ? `<p>Fields · ${esc(counts.matched || 0)} matched (including crawl starts) · ${esc(counts.different || 0)} different · ${esc(counts.unavailable || 0)} unavailable</p>` : '';
       blocks.push(`<div class="chart-empty"><strong>${esc(chart.chart)}</strong><p>${esc(chart.state)}</p>${current}${chart.error ? `<p>${esc(chart.error)}</p>` : ''}</div>`);
     }
     if (!chart.records.length) {
@@ -157,9 +205,9 @@ function renderComparison() {
       visible += rows.length;
       const source = safeURL(state.report.origin === 'LASTFM_NEW' ? record.source?.publisher_url : db.reference_url || record.source?.publisher_url);
       const coverHTML = '<span class="album-placeholder">♪</span>';
-      const header = `<div class="record-header">${coverHTML}<div class="record-title"><h3>${esc(recordTitle(db))}</h3><p>${esc(db.artist_title || 'Artist unavailable')}<span> · ${db.sample === 'one row' ? 'One-row sample' : db.sample === 'all' ? 'All records' : db.sample === 'both' ? 'Both boundaries' : ['last','latest'].includes(db.sample) ? 'Latest sample' : 'Earliest sample'}</span></p></div><span class="record-rank">#${esc(db.this_week)}</span>${source?`<a class="record-source" data-website="${esc(source)}" data-chart="${esc(chart.chart)}" data-rank="${esc(record.fields.this_week?.website ?? record.fields.rank?.website ?? db.this_week)}" href="${esc(source)}" target="_blank" rel="noopener noreferrer">Source ${icon('arrow')}</a>`:''}</div>`;
+      const header = `<div class="record-header">${coverHTML}<div class="record-title"><h3>${esc(db.song_title || record.fields.song_title?.website || recordTitle(db))}</h3><p>${esc(db.artist_title || 'Artist unavailable')}<span> · ${Object.hasOwn(rankLabels, db.sample) ? rankLabels[db.sample] : db.sample === 'one row' ? 'One-row sample' : db.sample === 'all' ? 'All records' : db.sample === 'both' ? 'Both boundaries' : ['last','latest'].includes(db.sample) ? 'Latest sample' : 'Earliest sample'}</span></p></div><span class="record-rank">#${esc(db.this_week)}</span>${source?`<a class="record-source" data-website="${esc(source)}" data-chart="${esc(chart.chart)}" data-rank="${esc(record.fields.this_week?.website ?? record.fields.rank?.website ?? db.this_week)}" href="${esc(source)}" target="_blank" rel="noopener noreferrer">Source ${icon('arrow')}</a>`:''}</div>`;
       const table = rows.map(([key,cell]) => `<tr class="${cell.status==='incorrect'?'incorrect-row':''}"><td>${esc(key)}</td><td>${displayValue(cell.db,key)}</td><td>${displayValue(cell.website,key)}${fieldEvidence(cell.evidence)}${cell.note ? `<span class="field-note">${esc(cell.note)}</span>`:''}</td><td title="${esc(cell.note || '')}">${statusPill(cell.status)}</td></tr>`).join('');
-      blocks.push(`<article class="record-group">${allCharts?`<div class="chart-label">${countries[chart.chart]||''} ${esc(chart.chart)}</div>`:''}${header}${sourceDetails(record.source)}${record.edition_status ? `<p class="capture-meta">Edition · ${esc(record.edition_status)}</p>` : ''}${record.matching_note?`<p class="record-matching-note">${esc(record.matching_note)}</p>`:''}<div class="comparison-scroll"><table class="comparison-table"><thead><tr><th>FIELD</th><th>DATABASE VALUE</th><th>WEBSITE VALUE</th><th>RESULT</th></tr></thead><tbody>${table}</tbody></table></div></article>`);
+      blocks.push(`<article class="record-group">${allCharts?`<div class="chart-label">${countries[chart.chart]||''} ${esc(chart.chart)}</div>`:''}${header}${sourceDetails(record.source)}${record.edition_status ? `<p class="capture-meta">${record.source?.period ? "Website period · " + esc(record.source.period) : "Edition · " + esc(record.edition_status)}</p>` : ''}${record.matching_note?`<p class="record-matching-note">${esc(record.matching_note)}</p>`:''}<div class="comparison-scroll"><table class="comparison-table"><thead><tr><th>FIELD</th><th>DATABASE VALUE</th><th>WEBSITE VALUE</th><th>RESULT</th></tr></thead><tbody>${table}</tbody></table></div></article>`);
     }
   }
   $('comparison-content').innerHTML = blocks.join('') || '<div class="filter-empty">No fields match this filter. Try another result type or search.</div>';
@@ -235,13 +283,26 @@ function renderActivity() {
 }
 
 function showReport(report, id) {
+  if (report.origin === 'LASTFM_NEW') {
+    report = {...report, charts: report.charts.map(lastfmComparisonView),
+      freshness_scope: 'Region is unverified. Week mirrors the database crawl start.'};
+  }
   state.report=report;state.reportId=id;
+  const lastfm = report.origin === 'LASTFM_NEW';
+  $('status-filter').querySelector('option[value="incorrect"]').textContent = lastfm ? 'Differences only' : '❌ Incorrect only';
+  $('metric-incorrect').previousElementSibling.firstChild.nodeValue = lastfm ? 'Different fields' : 'Incorrect fields';
+  if (lastfm) {
+    $('artist-message').textContent = !state.config.lastfm_import ? 'Restart the local dashboard to enable saving new website captures.' : report.recheck?.browser_import
+      ? 'Showing a website comparison. The original database sample is retained.'
+      : 'Selected database run · ' + report.started_at;
+  }
   syncMetricFilters();
   const totals = metricTotals(report);
   for (const key of ['records','correct','incorrect','unverified']) $('metric-'+key).textContent = totals[key].toLocaleString('en-IN');
   $('metric-records-note').textContent = report.charts.length+' '+(report.charts.length===1?'chart':'charts')+' · '+(totals.correct+totals.incorrect+totals.unverified)+' fields checked';
   $('record-count').textContent = totals.records;
-  $('run-context').textContent = (report.charts.length===1?report.charts[0].chart:'All '+report.charts.length+' charts')+' · '+dateLabel(report.date)+(['BILLBOARDRT','TOP40CHARTSDB','LASTFM_NEW'].includes(report.origin)?' · '+report.origin:'')+(report.recheck?(report.recheck.fresh_websites?' · Website recheck · Saved DB records':' · Saved-evidence recheck'):'');
+  $('run-context').textContent = (report.charts.length===1?report.charts[0].chart:'All '+report.charts.length+' charts')+' · '+dateLabel(report.date)+(['BILLBOARDRT','TOP40CHARTSDB','LASTFM_NEW'].includes(report.origin)?' · '+report.origin:'')+(report.recheck?(report.recheck.browser_import?' · Website capture · DB sample '+esc(report.recheck.database_snapshot):report.recheck.fresh_websites?' · Website recheck · Saved DB records':' · Saved-evidence recheck'):'');
+  if (Object.hasOwn(rankLabels, report.sample_mode)) $('run-context').textContent += ' · '+rankLabels[report.sample_mode]+' per chart';
   $('report-link').href = '/report/'+id+'/';$('report-link').hidden=false;
   $('save-local').href='/api/reports/'+id+'/download';$('save-local').hidden=false;
   $('download-json').disabled=false;
@@ -251,6 +312,7 @@ function showReport(report, id) {
 function setBusy(busy) {
   state.busy=busy;
   $('run-button').disabled=busy;
+  for(const select of document.querySelectorAll('.rank-control select')) select.disabled=busy;
   $('billboard-button').disabled=busy;
   $('singles-button').disabled=busy;
   $('singles-date').disabled=busy;
@@ -297,6 +359,10 @@ async function runValidation(event, kind = 'international') {
       billboard: ['/api/billboard-runs', {}]
     };
     const [path, body] = routes[kind];
+    if (kind !== 'international' && state.config.rank_selection) {
+      body.sample = $(kind+'-sample').value;
+      if (kind === 'lastfm') body.chart = $('lastfm-chart').value;
+    }
     const result=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     watchJob(result.job_id);
   } catch(error) {
@@ -324,8 +390,8 @@ function setView(view) {
 async function openSavedReport(id, restoreSelection = () => true) {
   try {
     notice('');const report=await api('/api/reports/'+encodeURIComponent(id));
-    if(!state.busy && report.origin==='TOP40CHARTSDB') $('singles-date').value=report.date;
-    if(!state.busy && report.origin==='LASTFM_NEW') $('lastfm-date').value=report.date;
+    const kind = {TOP40CHARTSDB:'singles', LASTFM_NEW:'lastfm', BILLBOARDRT:'billboard'}[report.origin];
+    if (!state.busy && kind && restoreSelection()) restoreMonitor(kind, report.date, report.sample_mode, report.chart_selection);
     if(!state.busy && restoreSelection() && !['BILLBOARDRT','TOP40CHARTSDB','LASTFM_NEW'].includes(report.origin)) {
       $('date-input').value=report.date;
       $('chart-select').value=report.charts.length===1?report.charts[0].chart:'__all__';
@@ -447,7 +513,75 @@ async function refreshCharts(automatic = false) {
   finally{button.disabled=state.busy;button.innerHTML=icon('refresh')+'Refresh charts from Google Sheet';$('run-button').disabled=state.busy;}
 }
 
+function readLastfmTable(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const root = template.content;
+  const heading = (root.querySelector('h1') || root).textContent.replace(/\s+/g, ' ').match(/(?:Top artists|Trending tracks), [0-9]{1,2} [A-Za-z]{3} [–-] [0-9]{1,2} [A-Za-z]{3}/i);
+  const tracks = /^Trending tracks/i.test(heading?.[0] || '');
+  const lines = [];
+  for (const row of root.querySelectorAll('tr')) {
+    const rank = row.querySelector('td.rank')?.textContent.trim();
+    if (!rank) continue;
+    const link = row.querySelector('a.chart-cover-link[href], a[href*="/music/"]');
+    if (!link) throw new Error('Missing chart link. Copy the complete chart.');
+    const url = new URL(link.getAttribute('href'), 'https://www.last.fm');
+    if (url.origin !== 'https://www.last.fm' || !url.pathname.startsWith('/music/') || url.search || url.hash) throw new Error('Unexpected chart link.');
+    const name = (row.querySelector('.chart-item__primary-name') || link).textContent.trim();
+    const artist = row.querySelector('.chart-item__secondary-name')?.textContent.trim();
+    if (!name || (tracks && !artist)) throw new Error('Missing title or artist. Choose the saved HTML page.');
+    lines.push((tracks ? [rank,artist,name,url.pathname] : [rank,name,url.pathname]).join('\t'));
+  }
+  if (!heading || lines.length !== (tracks ? 50 : 100)) throw new Error('Include the English heading and all 100 artists or 50 tracks.');
+  return [heading[0], ...lines].join('\n');
+}
+
+function setupArtistImport() {
+  const message = $('artist-message'), table = $('artist-table');
+  function parse(html) {
+    table.value = '';
+    try {
+      if (html.length > 5000000) throw new Error('Page exceeds 5 MB.');
+      table.value = readLastfmTable(html);
+      message.textContent = table.value.startsWith('Trending') ? '50 track positions ready for comparison.' : '100 artist positions ready for comparison.';
+    } catch (error) { message.textContent = error.message; }
+  }
+  table.addEventListener('paste', event => {
+    const html = event.clipboardData.getData('text/html');
+    if (html) { event.preventDefault(); parse(html); }
+  });
+  $('artist-file').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (file.size > 5000000) { message.textContent = 'Page exceeds 5 MB.'; table.value = ''; return; }
+    parse(await file.text());
+  });
+  $('compare-artists').addEventListener('click', async () => {
+    if (state.report?.origin !== 'LASTFM_NEW') { message.textContent = 'Open a Last.fm report first.'; return; }
+    const report_id = state.reportId;
+    const lines = table.value.trim().split(/\r?\n/);
+    const tracks = /^Trending tracks,/i.test(lines[0]);
+    if (tracks && !state.config.lastfm_tracks_import) {
+      message.textContent = 'Restart ChartWatch to enable Trending Tracks imports.';
+      return;
+    }
+    if (lines.length !== (tracks ? 51 : 101) || !lines.slice(1).every((line,i) => line.startsWith(String(i+1)+'\t') && line.includes('\t/music/'))) {
+      message.textContent = 'Use the complete English chart table with Last.fm links.';
+      return;
+    }
+    $('compare-artists').disabled = true;
+    try {
+      const result = await api(tracks ? '/api/lastfm-tracks' : '/api/lastfm-artists', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({report_id,text:table.value})});
+      await openSavedReport(result.report_id);
+      await loadHistory();
+    } catch(error) { message.textContent = error.message; }
+    finally { $('compare-artists').disabled = false; }
+  });
+}
+
 async function init() {
+  setupArtistImport();
   $('load-crawl').addEventListener('click',loadCreationSummary);
   $('crawl-status-date').addEventListener('change',()=>{$('crawl-results').hidden=true;$('crawl-message').textContent='Click Check status to read the selected date.';});
   $('refresh-charts').addEventListener('click',()=>refreshCharts());
@@ -470,6 +604,11 @@ async function init() {
   $('download-json').addEventListener('click',()=>{if(!state.report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(state.report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chart-validation-'+state.report.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
   try {
     const config=await api('/api/config');state.config=config;
+    setupRankControls(config);
+    if (!config.lastfm_import) {
+      $('artist-message').textContent = 'Restart the local dashboard to enable saving new website captures.';
+      $('compare-artists').disabled = true;
+    }
     $('date-input').value=config.today;
     $('singles-date').value=config.today;
     $('lastfm-date').value=config.today;
@@ -477,8 +616,8 @@ async function init() {
     $('crawl-status-date').value=config.today;
     updateChartOptions(config);
     for(const id of ['sidebar-sheet','source-link']) $(id).href=config.spreadsheet_url;
-    await Promise.all([config.active_job ? refreshPreview() : refreshCharts(true),loadHistory()]);
     const requestedReport = new URLSearchParams(location.search).get('report');
+    await Promise.all([config.active_job || requestedReport ? refreshPreview() : refreshCharts(true),loadHistory()]);
     if (/^[a-f0-9]{20}$/.test(requestedReport || '')) {
       await openSavedReport(requestedReport);
       return;
@@ -486,10 +625,8 @@ async function init() {
     if(config.active_job) {
       const job=await api('/api/jobs/'+config.active_job);
       if(job.kind==='crawl-summary'){watchCreationSummary(job.id);return;}
-      if(job.kind==='singles') {
-        $('singles-date').value=job.date;
-      } else if(job.kind==='lastfm') {
-        $('lastfm-date').value=job.date;
+      if(['singles','lastfm','billboard'].includes(job.kind)) {
+        restoreMonitor(job.kind, job.date, job.sample, job.chart);
       } else {
         $('date-input').value=job.date;
         $('chart-select').value=job.chart;

@@ -141,8 +141,9 @@ def populate_history(db):
     return notes, conflict
 
 
-def monitor(connection, directory):
+def monitor(connection, directory, *, sample='both'):
     """Read the operator's 30-day summary and reconcile each latest weekly edition."""
+    from chart_sampling import ranked_rows
     from dashboard.screen_connection import BILLBOARD_ROWS_SQL, BILLBOARD_SUMMARY_SQL
 
     directory = Path(directory)
@@ -167,7 +168,8 @@ def monitor(connection, directory):
             item['error'] = 'Latest issue missing or exceeds bounded edition read'
             continue
         scopes = defaultdict(list)
-        for row in rows:
+        chosen = ranked_rows(rows, sample) if sample != 'both' else rows
+        for row in chosen:
             scopes[(row['date'], row['reference_url'])].append(row)
         edition_ranks = {int(row['this_week']) for row in rows if str(row['this_week']).isdigit()}
         missing_ranks = set()
@@ -196,9 +198,9 @@ def monitor(connection, directory):
                         missing_ranks.add(rank)
             for index, row in enumerate(group):
                 first, last = index < 5, index >= len(group) - 5
-                if not (first or last):
+                if sample == 'both' and not (first or last):
                     continue
-                db = dict(row, sample='first/last' if first and last else 'first' if first else 'last')
+                db = row if sample != 'both' else dict(row, sample='first/last' if first and last else 'first' if first else 'last')
                 notes, conflict = populate_history(db)
                 samples.append(db)
                 record = validate_record(db, page, problem)
@@ -216,6 +218,6 @@ def monitor(connection, directory):
                 cell['status'] == 'incorrect' for record in item['records'] for cell in record['fields'].values()):
             item['state'] = 'MISMATCHES FOUND'
     (directory / 'database_samples.json').write_text(json.dumps(samples, ensure_ascii=False, indent=2))
-    return {'charts': charts, 'publisher_pages': pages, 'summary_window': 'created_at >= CURDATE() - INTERVAL 30 DAY',
+    return {'charts': charts, 'publisher_pages': pages, 'sample_mode': sample, 'summary_window': 'created_at >= CURDATE() - INTERVAL 30 DAY',
             'edition_selection': 'Latest stored week_end_date in the 30-day inventory; all stored ranks in that edition',
             'freshness_scope': 'Comparing a stored edition with its publisher archive leaves newer editions and load timeliness unverified.'}

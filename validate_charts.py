@@ -382,12 +382,14 @@ def write_report(report, directory):
         '<table><tr><th>Chart</th><th>Daily records</th><th>Samples</th><th>✅</th><th>❌</th><th>⚪</th><th>State</th></tr>']
     if report.get('origin') == 'LASTFM_NEW':
         chunks[-3:-1] = ['<p>Samples are selected by database modification date. Artist and track names, '
-                          'Last.fm identifiers and ranks are compared with the current global API. '
-                          'The API does not identify the stored regional or historical edition.</p>']
+                          'Last.fm identifiers and ranks are compared with the captured global listing. '
+                          'Results apply to the displayed listing only. Region is unverified. Week matches copy the database crawl start into both columns.</p>']
     if report.get('origin') in ('LASTFM_NEW', 'TOP40CHARTSDB'):
         chunks[-1] = chunks[-1].replace('Daily records', 'Rows selected')
     if report.get('recheck'):
-        if report['recheck'].get('fresh_websites'):
+        if report['recheck'].get('browser_import'):
+            chunks.insert(-1, '<p>Last.fm browser import · saved database sample from ' + esc(report['recheck']['database_snapshot']) + '</p>')
+        elif report['recheck'].get('fresh_websites'):
             chunks.insert(-1, '<p><strong>Website extraction recheck:</strong> Saved DB records were compared with freshly fetched websites. '
                           'No new database queries were performed. Website capture times are saved with the evidence.</p>')
         else:
